@@ -1,0 +1,11 @@
+{
+    "iron_def_anemia": {
+      "criteria": {
+        "hb": "<11",
+        "mcv": "<80",
+        "ferritin": "<15"
+      },
+      "interpretation": "Possible iron-deficiency anemia"
+    }
+  }
+  

@@ -132,6 +132,10 @@ def index() -> str:
         try {
           const res = await fetch('/count_file', { method: 'POST', body: form });
           const data = await res.json();
+          if (!res.ok) {
+            uploadResult.textContent = data.error || 'Error counting tokens.';
+            return;
+          }
           uploadResult.textContent = `Tokens: ${data.count}`;
         } catch (err) {
           uploadResult.textContent = 'Error counting tokens.';
@@ -154,11 +158,28 @@ def count_textblock(key: str):
 
 @app.post("/count_file")
 async def count_file(file: UploadFile = File(...)):
-    content_bytes = await file.read()
     try:
-        text = content_bytes.decode("utf-8", errors="ignore")
+        content_bytes = await file.read()
     except Exception:
-        text = ""
+        return JSONResponse(status_code=400, content={"error": "Failed to read uploaded file."})
+
+    if not content_bytes:
+        return JSONResponse(status_code=400, content={"error": "Uploaded file is empty."})
+
+    text = None
+    for encoding in ("utf-8", "utf-16", "latin-1"):
+        try:
+            text = content_bytes.decode(encoding)
+            break
+        except Exception:
+            continue
+    if text is None:
+        # Fallback using 'utf-8' with replacement characters
+        try:
+            text = content_bytes.decode("utf-8", errors="replace")
+        except Exception:
+            return JSONResponse(status_code=415, content={"error": "Unsupported file encoding."})
+
     count = count_tokens_simple(text)
     return {"filename": file.filename, "count": count}
 

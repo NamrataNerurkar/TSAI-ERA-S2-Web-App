@@ -17,15 +17,18 @@ app.add_middleware(
 
 TEXTBLOCKS = {
     "textblock1": {
-        "label": "Simple, clean sentence",
+        "label": "Simple, clean sentence: \
+            Tokenization is the process of splitting text into smaller units called tokens.",
         "text": "Tokenization is the process of splitting text into smaller units called tokens.",
     },
     "textblock2": {
-        "label": "With punctuation & contractions",
+        "label": "With punctuation & contractions: \
+            Don’t you see? Tokenization — even with out-of-the-box punctuation, like commas, apostrophes, or hyphens, changes the count!",
         "text": "Don’t you see? Tokenization — even with out-of-the-box punctuation, like commas, apostrophes, or hyphens, changes the count!",
     },
     "textblock3": {
-        "label": "With emojis, numbers, symbols and extra spaces",
+        "label": "With emojis, numbers, symbols and extra spaces: \
+            In 2025, AI-tokenization 🚀 will handle text, numbers (1234), symbols #&%!, and even extra      spaces.",
         "text": "In 2025, AI-tokenization 🚀 will handle text, numbers (1234), symbols #&%!, and even extra      spaces.",
     },
 }
@@ -63,21 +66,10 @@ def index() -> str:
   <body>
     <h1>Tokeniser</h1>
     <div class=\"container\">
-      <div class=\"box\">
+      <div class=\"box\"> 
         <div class=\"title\">Choose a text block</div>
         <form id=\"textblock-form\">
-          <div class=\"row\">
-            <input type=\"radio\" id=\"tb1\" name=\"textblock\" value=\"textblock1\" />
-            <label class=\"radio-label\" for=\"tb1\">Simple, clean sentence</label>
-          </div>
-          <div class=\"row\">
-            <input type=\"radio\" id=\"tb2\" name=\"textblock\" value=\"textblock2\" />
-            <label class=\"radio-label\" for=\"tb2\">With punctuation & contractions</label>
-          </div>
-          <div class=\"row\">
-            <input type=\"radio\" id=\"tb3\" name=\"textblock\" value=\"textblock3\" />
-            <label class=\"radio-label\" for=\"tb3\">With emojis, numbers, symbols and extra spaces</label>
-          </div>
+          <div id=\"textblock-options\"></div>
           <button type=\"submit\">Count tokens</button>
         </form>
         <div id=\"textblock-result\" class=\"result\"></div>
@@ -94,7 +86,27 @@ def index() -> str:
 
     <script>
       const textblockForm = document.getElementById('textblock-form');
+      const textblockOptions = document.getElementById('textblock-options');
       const textblockResult = document.getElementById('textblock-result');
+
+      async function loadTextblocks() {
+        try {
+          const res = await fetch('/textblocks');
+          const data = await res.json();
+          textblockOptions.innerHTML = '';
+          for (const tb of data) {
+            const row = document.createElement('div');
+            row.className = 'row';
+            const id = `tb_${tb.key}`;
+            row.innerHTML = `<input type=\"radio\" id=\"${id}\" name=\"textblock\" value=\"${tb.key}\" />` +
+                            `<label class=\"radio-label\" for=\"${id}\">${tb.label}</label>`;
+            textblockOptions.appendChild(row);
+          }
+        } catch (err) {
+          textblockOptions.textContent = 'Failed to load options.';
+        }
+      }
+      loadTextblocks();
       textblockForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const selected = new FormData(textblockForm).get('textblock');
@@ -149,6 +161,11 @@ async def count_file(file: UploadFile = File(...)):
         text = ""
     count = count_tokens_simple(text)
     return {"filename": file.filename, "count": count}
+
+
+@app.get("/textblocks")
+def get_textblocks():
+    return [{"key": key, "label": val["label"]} for key, val in TEXTBLOCKS.items()]
 
 
 # For running via `python main.py` if desired

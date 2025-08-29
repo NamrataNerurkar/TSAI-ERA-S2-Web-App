@@ -9,4 +9,10 @@ wheels/
 # Virtual environments
 .venv
 .env
+
+# MacOS
 .DS_Store
+
+# Main.py explained for understanding
+main_explained.py
+

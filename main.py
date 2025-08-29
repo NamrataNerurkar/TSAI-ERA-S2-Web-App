@@ -18,17 +18,17 @@ app.add_middleware(
 TEXTBLOCKS = {
     "textblock1": {
         "label": "Simple, clean sentence: \
-            Tokenization is the process of splitting text into smaller units called tokens.",
+            <em>Tokenization is the process of splitting text into smaller units called tokens.</em>",
         "text": "Tokenization is the process of splitting text into smaller units called tokens.",
     },
     "textblock2": {
         "label": "With punctuation & contractions: \
-            Don’t you see? Tokenization — even with out-of-the-box punctuation, like commas, apostrophes, or hyphens, changes the count!",
+            <em>Don’t you see? Tokenization — even with out-of-the-box punctuation, like commas, apostrophes, or hyphens, changes the count!</em>",
         "text": "Don’t you see? Tokenization — even with out-of-the-box punctuation, like commas, apostrophes, or hyphens, changes the count!",
     },
     "textblock3": {
         "label": "With emojis, numbers, symbols and extra spaces: \
-            In 2025, AI-tokenization 🚀 will handle text, numbers (1234), symbols #&%!, and even extra      spaces.",
+            <em>In 2025, AI-tokenization 🚀 will handle text, numbers (1234), symbols #&%!, and even extra      spaces.</em>",
         "text": "In 2025, AI-tokenization 🚀 will handle text, numbers (1234), symbols #&%!, and even extra      spaces.",
     },
 }
